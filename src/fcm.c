@@ -609,6 +609,9 @@ void cnt_cards() // count total and correct in memory
 
 void get_rand_card(int rand_parm)
 {
+
+   struct myflashcard *current = ptrthis; // save so we can check to not use twice in a row unless it is the only one left
+
    int i = 0;
    int rand_num;
 
@@ -620,7 +623,7 @@ void get_rand_card(int rand_parm)
       ptrthis = ptrthis->ptrnext;
       i++;
    }
-   while ((ptrthis->answered_correctly) && (rand_parm == 0))
+   while ((ptrthis->answered_correctly) || ((ptrthis == current) && (memcnt.total - memcnt.correct > 1)))
    {
       if (ptrthis->ptrnext)
       {
