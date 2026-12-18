@@ -33,7 +33,6 @@ void update_file(void);                         /* update disk record stats to m
 void myflash(void); /* show questions, prompt for answers & keep stats */
 void cnt_cards(void);
 void clear_cardmem(void);          /* clear all cards from memory */
-void get_rand_card(int rand_parm); /* get a card, any card */
 void honor_system(void);           /* user tells computer if answer was right */
 void pick(int);                    /*                                */
 void disp_stats(void);             /* show session & file stats */
@@ -65,6 +64,8 @@ struct myflashcard *ptrfirst = NULL;
 struct myflashcard *ptrthis = NULL;
 struct myflashcard *ptrtemp = NULL;
 struct myflashcard *ptrprev = NULL;
+
+void get_rand_card(struct myflashcard *current); // get a random card
 
 struct
 {
@@ -575,7 +576,7 @@ void myflash()
    disp_stats();
    while ((memcnt.total > memcnt.correct) && (code != QUIT))
    {
-      get_rand_card(0);
+      get_rand_card(ptrthis);
       honor_system();
       if (ptrthis->answered_correctly)
       {
@@ -607,15 +608,16 @@ void cnt_cards() // count total and correct in memory
    ptrthis = ptrtemp;
 }
 
-void get_rand_card(int rand_parm)
+/* Given current card (last one shown) show it again only if it's the last one
+not yet marked correct. Otherwise show a different as yet unmarked card.
+Different card is chosen by first selecting a random card from list of all cards
+(regardless of answer status) and then from there around list until a suitable
+new card is found. */
+void get_rand_card(struct myflashcard *current)
 {
 
-   struct myflashcard *current = ptrthis; // save so we can check to not use twice in a row unless it is the only one left
-
    int i = 0;
-   int rand_num;
-
-   rand_num = rand() % memcnt.total;
+   int rand_num = rand() % memcnt.total;
 
    ptrthis = ptrfirst;
    while (i < rand_num)
